@@ -10,25 +10,101 @@
   <div class="app-container">
     <header class="app-header">
       <h1 class="app-title">Typing Speed Test</h1>
-      <button id="settings-btn" class="icon-btn" aria-label="Open settings">
-        <span class="icon-settings">⚙️</span>
-      </button>
-      <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
-        <span class="icon-sun">☀️</span>
-        <span class="icon-moon hidden">🌙</span>
-      </button>
+      <div class="header-actions">
+        <button id="settings-btn" class="icon-btn" aria-label="Open settings">
+          <span class="icon-settings">⚙️</span>
+        </button>
+        <button id="history-btn" class="icon-btn" aria-label="View history">
+          <span class="icon-history">📜</span>
+        </button>
+        <button id="help-btn" class="icon-btn" aria-label="Help">
+          <span class="icon-help">❓</span>
+        </button>
+        <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
+          <span class="icon-sun">☀️</span>
+          <span class="icon-moon hidden">🌙</span>
+        </button>
+      </div>
     </header>
 
     <main class="app-main">
+      <!-- Mode / difficulty controls -->
+      <div class="settings-row">
+        <div class="setting-group">
+          <label for="mode-select">Mode</label>
+          <div class="mode-btns" role="radiogroup" aria-label="Test mode">
+            <button type="button" data-mode="time" class="mode-btn active" aria-pressed="true">Time</button>
+            <button type="button" data-mode="words" class="mode-btn" aria-pressed="false">Words</button>
+            <button type="button" data-mode="zen" class="mode-btn" aria-pressed="false">Zen</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label for="difficulty-select">Difficulty</label>
+          <div class="difficulty-btns" role="radiogroup" aria-label="Difficulty">
+            <button type="button" data-difficulty="easy" class="difficulty-btn active" aria-pressed="true">Easy</button>
+            <button type="button" data-difficulty="medium" class="difficulty-btn" aria-pressed="false">Medium</button>
+            <button type="button" data-difficulty="hard" class="difficulty-btn" aria-pressed="false">Hard</button>
+            <button type="button" data-difficulty="numbers" class="difficulty-btn" aria-pressed="false">Numbers</button>
+            <button type="button" data-difficulty="symbols" class="difficulty-btn" aria-pressed="false">Symbols</button>
+            <button type="button" data-difficulty="quote" class="difficulty-btn" aria-pressed="false">Quote</button>
+          </div>
+        </div>
+        <div id="duration-group" class="setting-group" style="display:flex">
+          <label for="duration-select">Duration</label>
+          <select id="duration-select">
+            <option value="30">30 seconds</option>
+            <option value="60" selected>60 seconds</option>
+            <option value="90">90 seconds</option>
+            <option value="120">120 seconds</option>
+            <option value="custom">Custom</option>
+            <option value="unlimited">Unlimited</option>
+          </select>
+        </div>
+        <div id="custom-duration-group" class="setting-group" style="display:none">
+          <label for="custom-duration">Seconds</label>
+          <input type="number" id="custom-duration" min="10" max="600" value="60" />
+        </div>
+        <div id="word-count-group" class="setting-group" style="display:none">
+          <label for="word-count-select">Word Count</label>
+          <select id="word-count-select">
+            <option value="25">25 words</option>
+            <option value="50" selected>50 words</option>
+            <option value="100">100 words</option>
+            <option value="200">200 words</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Live stats -->
       <section class="stats" aria-live="polite" aria-atomic="true">
-        <div class="stat"><span class="label">WPM</span> <span id="wpm" class="value">0</span></div>
-        <div class="stat"><span class="label">Accuracy</span> <span id="accuracy" class="value">100%</span></div>
-        <div class="stat"><span class="label">Time</span> <span id="timer" class="value">60s</span></div>
+        <div class="stat"><span class="stat-label">WPM</span> <span id="wpm" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Raw WPM</span> <span id="raw-wpm" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Accuracy</span> <span id="accuracy" class="stat-value success">100%</span></div>
+        <div class="stat"><span class="stat-label">Consistency</span> <span id="consistency" class="stat-value success">100%</span></div>
+        <div class="stat"><span class="stat-label">Time</span> <span id="timer" class="stat-value">60s</span></div>
       </section>
 
+      <!-- Typing area -->
       <div id="text-container" class="text-container" aria-label="Typing text" tabindex="0"></div>
 
-      <div class="progress-bar"><div id="progress" class="progress"></div></div>
+      <!-- Progress bar -->
+      <div class="progress-bar-container">
+        <div class="progress-bar"><div id="progress" class="progress"></div></div>
+      </div>
+
+      <!-- Error heatmap -->
+      <div class="error-heatmap">
+        <h4>Error Heatmap</h4>
+        <div id="heatmap-grid" class="heatmap-grid"></div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-row">
+        <div class="chart-wrapper">
+          <h4>WPM Over Time</h4>
+          <canvas id="wpm-chart"></canvas>
+        </div>
+      </div>
     </main>
 
     <footer class="app-footer">
@@ -36,25 +112,18 @@
     </footer>
   </div>
 
+  <!-- Toast container -->
+  <div id="toast-container" class="toast-container"></div>
+
   <!-- Settings Modal -->
   <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="modal-backdrop" data-modal-close></div>
     <div class="modal-content">
       <header class="modal-header">
         <h2 id="settings-title">Settings</h2>
-        <button id="modal-close" class="modal-close" aria-label="Close settings">&times;</button>
+        <button id="settings-close" class="modal-close" aria-label="Close settings">&times;</button>
       </header>
       <section class="modal-body">
-        <div class="setting-group">
-          <label for="duration-select">Duration</label>
-          <select id="duration-select">
-            <option value="30">30 seconds</option>
-            <option value="60" selected>60 seconds</option>
-            <option value="90">90 seconds</option>
-            <option value="120">120 seconds</option>
-            <option value="unlimited">Unlimited</option>
-          </select>
-        </div>
         <div class="setting-group">
           <label for="theme-select">Theme</label>
           <select id="theme-select">
@@ -65,10 +134,99 @@
             <option value="nightmare">Nightmare</option>
           </select>
         </div>
+        <div class="setting-row">
+          <div class="setting-group">
+            <label class="setting-label">Sound</label>
+            <input type="checkbox" id="sound-toggle" class="setting-toggle" checked />
+          </div>
+        </div>
       </section>
       <footer class="modal-footer">
         <button id="settings-save" class="btn btn-primary">Save</button>
       </footer>
+    </div>
+  </div>
+
+  <!-- Results Modal -->
+  <div id="results-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="results-title">
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-content">
+      <header class="modal-header">
+        <h2 id="results-title">Results</h2>
+        <button id="modal-close" class="modal-close" aria-label="Close results">&times;</button>
+      </header>
+      <section class="modal-body">
+        <div class="results-summary">
+          <div class="result-card">
+            <span class="label">WPM</span>
+            <span class="value wpm">0</span>
+          </div>
+          <div class="result-card">
+            <span class="label">Accuracy</span>
+            <span class="value accuracy">100%</span>
+          </div>
+          <div class="result-card">
+            <span class="label">Consistency</span>
+            <span class="value consistency">100%</span>
+          </div>
+        </div>
+        <div class="results-breakdown"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="history-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-content">
+      <header class="modal-header">
+        <h2 id="history-title">History</h2>
+        <button id="history-close" class="modal-close" aria-label="Close history">&times;</button>
+      </header>
+      <section class="modal-body">
+        <div id="history-list" class="history-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-content">
+      <header class="modal-header">
+        <h2 id="help-title">Help</h2>
+        <button id="help-close" class="modal-close" aria-label="Close help">&times;</button>
+      </header>
+      <section class="modal-body">
+        <div class="help-content">
+          <div class="help-section">
+            <h4>How to Play</h4>
+            <ul>
+              <li>Start typing to begin the test</li>
+              <li>Correct characters turn <strong>green</strong>, incorrect turn <strong>red</strong></li>
+              <li>Press <kbd>Escape</kbd> to close modals or reset a finished test</li>
+              <li>Press <kbd>Ctrl</kbd> + <kbd>R</kbd> to reset the test</li>
+            </ul>
+          </div>
+          <div class="help-section">
+            <h4>Modes</h4>
+            <ul>
+              <li><strong>Time:</strong> Type for a set duration</li>
+              <li><strong>Words:</strong> Type a fixed number of words</li>
+              <li><strong>Zen:</strong> Type endlessly, no timer</li>
+            </ul>
+          </div>
+          <div class="help-section">
+            <h4>Difficulties</h4>
+            <ul>
+              <li>Easy, Medium, Hard — common words</li>
+              <li>Numbers — numeric sequences</li>
+              <li>Symbols — punctuation and special chars</li>
+              <li>Quote — programming quotes</li>
+            </ul>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 
