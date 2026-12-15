@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Speed Test</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <h1 class="app-title">Typing Speed Test</h1>
+      <button id="settings-btn" class="icon-btn" aria-label="Open settings">
+        <span class="icon-settings">⚙️</span>
+      </button>
+      <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
+        <span class="icon-sun">☀️</span>
+        <span class="icon-moon hidden">🌙</span>
+      </button>
+    </header>
+
+    <main class="app-main">
+      <section class="stats" aria-live="polite" aria-atomic="true">
+        <div class="stat"><span class="label">WPM</span> <span id="wpm" class="value">0</span></div>
+        <div class="stat"><span class="label">Accuracy</span> <span id="accuracy" class="value">100%</span></div>
+        <div class="stat"><span class="label">Time</span> <span id="timer" class="value">60s</span></div>
+      </section>
+
+      <div id="text-container" class="text-container" aria-label="Typing text" tabindex="0"></div>
+
+      <div class="progress-bar"><div id="progress" class="progress"></div></div>
+    </main>
+
+    <footer class="app-footer">
+      <span id="best-wpm">Best: 0 WPM</span>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-content">
+      <header class="modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button id="modal-close" class="modal-close" aria-label="Close settings">&times;</button>
+      </header>
+      <section class="modal-body">
+        <div class="setting-group">
+          <label for="duration-select">Duration</label>
+          <select id="duration-select">
+            <option value="30">30 seconds</option>
+            <option value="60" selected>60 seconds</option>
+            <option value="90">90 seconds</option>
+            <option value="120">120 seconds</option>
+            <option value="unlimited">Unlimited</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label for="theme-select">Theme</label>
+          <select id="theme-select">
+            <option value="light" selected>Light</option>
+            <option value="dark">Dark</option>
+            <option value="hacker">Hacker</option>
+            <option value="retro">Retro</option>
+            <option value="nightmare">Nightmare</option>
+          </select>
+        </div>
+      </section>
+      <footer class="modal-footer">
+        <button id="settings-save" class="btn btn-primary">Save</button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
